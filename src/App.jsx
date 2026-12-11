@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowDownLeft, ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Banknote, Bell, Bike, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Download, ExternalLink, Eye, FileText, Filter, Flame, Grid2X2, ImagePlus, LayoutDashboard, ListChecks, Menu, Minus, MoreHorizontal, Package, PanelLeftClose, Plus, PlusCircle, QrCode, Search, Settings, ShoppingBag, ShoppingCart, SlidersHorizontal, Sparkles, Store, Sun, Moon, Tag, TrendingUp, Utensils, Wallet, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 
-const categories = ['Todo', 'Hamburguesas', 'Platos', 'Acompañamientos', 'Bebidas', 'Postres']
+const categories = ['Todo', 'Comidas rápidas', 'Platos fuertes', 'Entradas', 'Acompañamientos', 'Sopas', 'Ensaladas', 'Desayunos', 'Bebidas', 'Jugos y smoothies', 'Café', 'Postres', 'Combos', 'Otros']
 const money = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(n) || 0)
 const load = (key, fallback) => { try { const v = localStorage.getItem(`ml-${key}`); return v ? JSON.parse(v) : fallback } catch { return fallback } }
 const save = (key, value) => localStorage.setItem(`ml-${key}`, JSON.stringify(value))
@@ -40,7 +40,7 @@ function App() {
   const [modal, setModal] = useState('')
   const [editing, setEditing] = useState(null)
   const [toast, setToast] = useState('')
-  const [draft, setDraft] = useState({ name: '', category: 'Hamburguesas', price: '', cost: '', description: '', image: '', active: true })
+  const [draft, setDraft] = useState({ name: '', category: 'Comidas rápidas', price: '', cost: '', description: '', image: '', active: true })
   const [mobileNav, setMobileNav] = useState(false)
   const [cashAmount, setCashAmount] = useState('')
   const [cashNote, setCashNote] = useState('')
@@ -59,6 +59,7 @@ function App() {
   useEffect(() => { save('business', business) }, [business])
   useEffect(() => { save('cash-moves', cashMoves) }, [cashMoves])
   useEffect(() => { save('accounts', accounts) }, [accounts])
+  useEffect(() => { setProducts(ps => ps.map(p => p.category === 'Hamburguesas' ? { ...p, category: 'Comidas rápidas' } : p)) }, [])
   useEffect(() => {
     if (localStorage.getItem('ml-demo-cleaned-v1')) return
     const demoNames = ['Hamburguesa de la casa', 'Papas trufadas', 'Pollo al grill', 'Limonada de coco', 'Tacos de birria', 'Brownie tibio']
@@ -95,7 +96,7 @@ function App() {
   function logout() { sessionStorage.removeItem('ml-auth'); sessionStorage.removeItem('ml-account'); setActiveAccount(null); setAuthenticated(false); setPage('login') }
   function createEmployee(e) { e.preventDefault(); if (activeAccount?.role !== 'owner') return; if (accounts.some(a => a.username.toLowerCase() === accountDraft.username.trim().toLowerCase())) { flash('Ese usuario ya existe'); return } setAccounts(as => [...as, { id: `emp-${Date.now()}`, username: accountDraft.username.trim(), password: accountDraft.password, name: accountDraft.name.trim(), role: 'employee' }]); setAccountDraft({ name: '', username: '', password: '' }); setModal(''); flash('Cuenta de empleado creada') }
   function deleteEmployee(id) { if (activeAccount?.role !== 'owner') return; if (id === activeAccount.id) return; setAccounts(as => as.filter(a => a.id !== id)); flash('Cuenta de empleado eliminada') }
-  function openProduct(p = null) { setEditing(p); setDraft(p ? { ...p } : { name: '', category: 'Hamburguesas', price: '', cost: '', description: '', image: '', active: true }); setModal('product') }
+  function openProduct(p = null) { setEditing(p); setDraft(p ? { ...p, category: p.category === 'Hamburguesas' ? 'Comidas rápidas' : p.category } : { name: '', category: 'Comidas rápidas', price: '', cost: '', description: '', image: '', active: true }); setModal('product') }
   function upload(file, field) {
     if (!file) return
     if (file.size > 3 * 1024 * 1024) { flash('La imagen debe pesar menos de 3 MB'); return }
